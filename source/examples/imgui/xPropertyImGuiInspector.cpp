@@ -2000,9 +2000,8 @@ void xproperty::inspector::RefreshAllProperties(component& C) noexcept
 
                         }, Member.m_Variant);
 
-                    // We don't deal with zero size arrays...
-                    if (0 == Value.get<std::size_t>())
-                        return;
+                    // An empty array still shows its header (its Size: and "+"): hiding it left no way to add the first entry
+                    // (Tomas 2026-11-30, the skeleton editor's Tests list). It has no entries to show under it.
 
                     // A long list starts folded (max_open_list_entries_v)
                     bDefaultOpen = ListStartsOpen(Member, Value.get<std::size_t>());
