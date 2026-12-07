@@ -292,6 +292,8 @@ namespace xproperty::settings
             assert(FileStream.isReading() || (not FileStream.isReading() && (G.m_Instance.empty() || not G.m_Instance.isPointer())));
             auto Err = FileStream.Field(CRC_V, "Value:?", G.m_Instance.m_Value, G.m_Type.m_Value);
 
+            // a file can only hold real guids (odd: an even value is a pointer in memory) - an even one written by hand used to assert later, on the next save
+            if (not Err && FileStream.isReading() && not G.m_Instance.empty() && G.m_Instance.isPointer()) { std::printf("Error: the resource guid #%llX is not valid (a resource guid is odd): read as unassigned\n", (unsigned long long)G.m_Instance.m_Value); G.m_Instance.m_Value = 0; }
             if (not Err && FileStream.isReading()) Any.get<atomic_type>() = G;
 
             return Err;
@@ -357,6 +359,7 @@ namespace xproperty::settings
             assert(FileStream.isReading() || (!FileStream.isReading() && (G.m_Instance.empty() || !G.m_Instance.isPointer()) && G.m_Type == T_GUID_V));
             auto Err = FileStream.Field(CRC_V, "Value:?", G.m_Instance.m_Value, G.m_Type.m_Value);
 
+            if (not Err && FileStream.isReading() && not G.m_Instance.empty() && G.m_Instance.isPointer()) { std::printf("Error: the resource guid #%llX is not valid (a resource guid is odd): read as unassigned\n", (unsigned long long)G.m_Instance.m_Value); G.m_Instance.m_Value = 0; }
             if (not Err && FileStream.isReading())
             {
                 if(G.m_Type == T_GUID_V) 
