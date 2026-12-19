@@ -837,7 +837,11 @@ namespace xproperty::settings
             if (c == std::string_view::npos) return false;
             const auto Hex = [](std::string_view v) { const auto b = v.find_first_not_of(" \t"); if (b == std::string_view::npos) return false; v = v.substr(b, v.find_last_not_of(" \t") - b + 1); std::uint64_t x; const auto R = std::from_chars(v.data(), v.data() + v.size(), x, 16); return R.ec == std::errc{} && R.ptr == v.data() + v.size(); };
             if (!Hex(S.substr(0, c)) || !Hex(S.substr(c + 1))) return false;
-            Value.set<xresource::full_guid>(convert_span_to_full_guid(String));
+            const auto G = convert_span_to_full_guid(String);
+            // a resource guid is odd: an even value is a pointer in memory, and a reference set to one made the render read through it (a Mesh/Geom
+            // set to an even guid from the console killed the editor in RenderScene) - refused, as a file's even guid is read as unassigned
+            if (!G.m_Instance.empty() && G.m_Instance.isPointer()) { std::printf("Error: the resource guid #%llX is not valid (a resource guid is odd): refused\n", (unsigned long long)G.m_Instance.m_Value); return false; }
+            Value.set<xresource::full_guid>(G);
             return true;
         }
         default: break;     // (a type this does not read: refused)
